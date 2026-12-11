@@ -1,0 +1,1 @@
+"""CrowdIntelligence core package: venue model, crowd simulator and analytics."""
