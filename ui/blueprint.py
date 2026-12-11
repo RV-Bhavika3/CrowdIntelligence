@@ -27,7 +27,8 @@ def _poly(points, fill: str, line_color: str, line_width: float,
 
 
 def build_blueprint(snapshot: pd.DataFrame, levels: dict[str, float],
-                    selected_zone: str, height: int = 640) -> go.Figure:
+                    selected_zone: str, height: int = 640,
+                    show_flows: bool = True) -> go.Figure:
     """Draw the venue digital twin.
 
     snapshot: per-zone state indexed by zone_id (population, occupancy, status, ...).
@@ -129,16 +130,17 @@ def build_blueprint(snapshot: pd.DataFrame, levels: dict[str, float],
         ))
 
     # --- Movement arrows --------------------------------------------------------- #
-    for flow in venue.FLOWS:
-        level = levels.get(flow.flow_id, 0.1)
-        base = theme.BLUE if flow.kind == "outbound" else theme.CYAN
-        for (x0, y0), (x1, y1) in flow.segments:
-            annotations.append(dict(
-                x=x1, y=y1, ax=x0, ay=y0, xref="x", yref="y", axref="x", ayref="y",
-                text="", showarrow=True, arrowhead=3, arrowsize=1.0,
-                arrowwidth=1.2 + 2.6 * level,
-                arrowcolor=theme.rgba(base, 0.28 + 0.67 * level),
-            ))
+    if show_flows:
+        for flow in venue.FLOWS:
+            level = levels.get(flow.flow_id, 0.1)
+            base = theme.BLUE if flow.kind == "outbound" else theme.CYAN
+            for (x0, y0), (x1, y1) in flow.segments:
+                annotations.append(dict(
+                    x=x1, y=y1, ax=x0, ay=y0, xref="x", yref="y", axref="x", ayref="y",
+                    text="", showarrow=True, arrowhead=3, arrowsize=1.0,
+                    arrowwidth=1.2 + 2.6 * level,
+                    arrowcolor=theme.rgba(base, 0.28 + 0.67 * level),
+                ))
 
     # --- Plan captions ------------------------------------------------------------- #
     annotations.append(dict(x=-2, y=71.5, xanchor="left", showarrow=False,

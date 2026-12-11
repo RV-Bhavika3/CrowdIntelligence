@@ -1,4 +1,4 @@
-"""CrowdIntelligence - light, mobile-first visitor dashboard."""
+﻿"""CrowdIntelligence - light, mobile-first visitor dashboard."""
 
 from __future__ import annotations
 
@@ -249,8 +249,8 @@ def _find_facilities():
         "first aid": "🩺",
         "food": "🍽️",
         "water": "💧",
-        "help": "ℹ️",
-        "security": "🛡️",
+        "help": "ℹ️",
+        "security": "🛡️",
     }
     found = []
     for zone_id in venue.ZONE_IDS:
@@ -363,7 +363,21 @@ def _render_visitor_dashboard() -> None:
     )
     st.session_state[selected_key] = destination
 
-    fig = build_blueprint(snapshot, result.flow_levels, destination)
+    fig = build_blueprint(snapshot, result.flow_levels, destination, height=390, show_flows=False)
+
+    # Visitor-only map adjustment: give Main Entrance more room.
+    entrance_path = "M 34.00,2.00 L 66.00,2.00 L 66.00,5.00 L 62.00,8.00 L 38.00,8.00 L 34.00,5.00 Z"
+    expanded_entrance_path = "M 28.00,1.50 L 72.00,1.50 L 72.00,6.00 L 64.00,9.50 L 36.00,9.50 L 28.00,6.00 Z"
+
+    for shape in fig.layout.shapes:
+        if shape.type == "path" and shape.path == entrance_path:
+            shape.path = expanded_entrance_path
+
+    for annotation in fig.layout.annotations:
+        if "MAIN ENTRANCE" in str(annotation.text).upper():
+            annotation.y = 5.0
+            annotation.x = 52
+
     # Keep the existing venue blueprint, while matching the visitor light theme.
     fig.update_layout(
         paper_bgcolor="#FFFFFF",
@@ -477,7 +491,7 @@ def _render_visitor_dashboard() -> None:
     with guide_left:
         st.markdown(
             '<div class="visitor-info-card"><div class="visitor-info-title">'
-            '🧭 Moving around</div><div class="visitor-info-text">'
+            '🧭­ Moving around</div><div class="visitor-info-text">'
             'Check the crowd status before entering an area. Avoid pushing, '
             'move calmly and follow the directions of event staff.</div></div>',
             unsafe_allow_html=True,
