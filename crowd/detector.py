@@ -6,7 +6,6 @@ from functools import lru_cache
 import cv2
 import numpy as np
 from PIL import Image
-from ultralytics import YOLO
 
 
 MODEL_NAME = "yolo11n.pt"
@@ -16,7 +15,9 @@ DEFAULT_CONFIDENCE = 0.25
 
 @lru_cache(maxsize=1)
 def load_model():
-    """Load and cache the YOLO model."""
+    """Load and cache YOLO only when detection is requested."""
+    from ultralytics import YOLO
+
     return YOLO(MODEL_NAME)
 
 
